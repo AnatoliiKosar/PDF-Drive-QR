@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+
+      - name: Run unit, integration, and security tests
+        run: python -m pytest -v
+
+      - name: Run formal 6-property verification
+        run: python verify/verify_properties.py
+
+      - name: Verify planted-defect red proofs and ledger hashes
+        run: python verify/run_red_proofs.py --check-only
+
+      - name: Verify macOS desktop self-check and build script syntax
+        if: runner.os == 'macOS'
+        run: |
+          bash -n build_mac.sh
+          python pdf_to_drive_qr_ui.py --check

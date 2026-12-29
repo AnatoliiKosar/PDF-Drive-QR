@@ -1,0 +1,86 @@
+# red-proof: workflow-frame-complete-upload
+# command: python3 verify/verify_properties.py
+# defect: Mutate untouched auth field inside complete_upload (src/pdf_drive_qr/core/workflow.py)
+# exit_code: 1
+# digest: 5cef6aa57cc11aeb
+
+PDF Drive QR Formal Verification (exhaustive)
+Explored 324 reachable states, 10044 state-action probes across 16 actions.
+  assumption: bounded model: MAX_HISTORY=2, MAX_JOB_ID=2, progress lattice {0, 50, 100} plus boundary probes
+  assumption: single workflow instance serialized by AppBridge lock; OAuth bounded by OAUTH_TIMEOUT_SECONDS
+  assumption: strong fairness: every continuously enabled completion/cancel/fail transition is eventually taken
+------------------------------------------------------------------------
+PASS  values:advance_progress  covers zero, negative, fraction, and past-limit probes
+PASS  guard:connect_start  refuses=throw agreed across all explored states
+PASS  frame:connect_start  all untouched fields preserved
+PASS  post:connect_start  all clauses held
+PASS  pinned:connect_start  every changed field pinned (sampled)
+PASS  guard:connect_ok  refuses=throw agreed across all explored states
+PASS  frame:connect_ok  all untouched fields preserved
+PASS  post:connect_ok  all clauses held
+PASS  pinned:connect_ok  every changed field pinned (sampled)
+PASS  guard:connect_fail  refuses=throw agreed across all explored states
+PASS  frame:connect_fail  all untouched fields preserved
+PASS  post:connect_fail  all clauses held
+PASS  pinned:connect_fail  every changed field pinned (sampled)
+PASS  guard:disconnect  refuses=throw agreed across all explored states
+PASS  frame:disconnect  all untouched fields preserved
+PASS  post:disconnect  all clauses held
+PASS  pinned:disconnect  every changed field pinned (sampled)
+PASS  guard:reset_error  refuses=throw agreed across all explored states
+PASS  frame:reset_error  all untouched fields preserved
+PASS  post:reset_error  all clauses held
+PASS  pinned:reset_error  every changed field pinned (sampled)
+PASS  guard:select_pdf  refuses=throw agreed across all explored states
+PASS  frame:select_pdf  all untouched fields preserved
+PASS  post:select_pdf  all clauses held
+PASS  pinned:select_pdf  every changed field pinned (sampled)
+PASS  guard:clear_pdf  refuses=throw agreed across all explored states
+PASS  frame:clear_pdf  all untouched fields preserved
+PASS  post:clear_pdf  all clauses held
+PASS  pinned:clear_pdf  every changed field pinned (sampled)
+PASS  guard:select_folder  refuses=throw agreed across all explored states
+PASS  frame:select_folder  all untouched fields preserved
+PASS  post:select_folder  all clauses held
+PASS  pinned:select_folder  every changed field pinned (sampled)
+PASS  guard:start_upload  refuses=throw agreed across all explored states
+PASS  frame:start_upload  all untouched fields preserved
+PASS  post:start_upload  all clauses held
+PASS  pinned:start_upload  every changed field pinned (sampled)
+PASS  guard:advance_progress  refuses=throw agreed across all explored states
+PASS  frame:advance_progress  all untouched fields preserved
+PASS  post:advance_progress  all clauses held
+PASS  pinned:advance_progress  every changed field pinned (sampled)
+PASS  guard:complete_upload  refuses=throw agreed across all explored states
+PASS  post:complete_upload  all clauses held
+PASS  guard:fail_upload  refuses=throw agreed across all explored states
+PASS  frame:fail_upload  all untouched fields preserved
+PASS  post:fail_upload  all clauses held
+PASS  pinned:fail_upload  every changed field pinned (sampled)
+PASS  guard:cancel_upload  refuses=throw agreed across all explored states
+PASS  frame:cancel_upload  all untouched fields preserved
+PASS  post:cancel_upload  all clauses held
+PASS  pinned:cancel_upload  every changed field pinned (sampled)
+PASS  guard:record_link_qr  refuses=throw agreed across all explored states
+PASS  frame:record_link_qr  all untouched fields preserved
+PASS  post:record_link_qr  all clauses held
+PASS  pinned:record_link_qr  every changed field pinned (sampled)
+PASS  guard:delete_history_item  refuses=throw agreed across all explored states
+PASS  frame:delete_history_item  all untouched fields preserved
+PASS  post:delete_history_item  all clauses held
+PASS  pinned:delete_history_item  every changed field pinned (sampled)
+PASS  guard:clear_history_state  refuses=throw agreed across all explored states
+PASS  frame:clear_history_state  all untouched fields preserved
+PASS  post:clear_history_state  all clauses held
+PASS  pinned:clear_history_state  every changed field pinned (sampled)
+PASS  invariants  all 7 invariants held across 324 reachable states
+PASS  liveness:connecting-terminates  all 84 connecting states reach connected/error (strong fairness + bounded OAuth timeout)
+PASS  liveness:uploading-terminates  all 36 uploading states reach done/error/cancelled (strong fairness)
+PASS  liveness:ready-reaches-done  all 48 connected+PDF states reach done (strong fairness)
+FAIL  frame:complete_upload  untouched field 'auth' mutated from 'connected' to 'disconnected'
+FAIL  pinned:complete_upload  field 'auth' not pinned: mutated to 'connected' still satisfied all postconditions & invariants
+PASS  property:filename-safety  110 adversarial cases collision-free (NFC/NFD + case-insensitive) and path-safe (sampled)
+PASS  property:link-normalization  bare domains normalized, emails preserved, unsafe schemes rejected (sampled)
+PASS  property:qr-contrast-quietzone-svg  ink=17.9:1, caption=14.6:1, quiet zone intact, SVG XML 1.0 valid
+------------------------------------------------------------------------
+VERIFICATION FAILED

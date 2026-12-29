@@ -1,0 +1,5 @@
+pywebview>=6.0
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+qrcode[pil]>=8.0
+Pillow>=10.0

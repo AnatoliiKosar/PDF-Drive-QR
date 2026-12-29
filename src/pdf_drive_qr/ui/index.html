@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Drive QR</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Перейти до робочої області</a>
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand" aria-label="PDF Drive QR">
+        <svg class="brand-mark" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" rx="7" fill="var(--color-accent)" />
+          <path d="M8 6.5h8.2L20 10.3V21.5H8V6.5Z" fill="#FFFFFF" />
+          <path d="M16.2 6.5V10.3H20" fill="#DBEAFE" />
+          <rect x="10" y="10.5" width="3.2" height="3.2" rx="0.5" fill="var(--color-accent)" />
+          <rect x="14.8" y="10.5" width="3.2" height="3.2" rx="0.5" fill="#0F172A" />
+          <rect x="10" y="15.2" width="3.2" height="3.2" rx="0.5" fill="#0F172A" />
+          <rect x="14.8" y="15.2" width="1.4" height="1.4" fill="#0F172A" />
+          <rect x="16.6" y="17" width="1.4" height="1.4" fill="#0F172A" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">PDF Drive QR</span>
+          <span id="demo-badge" class="badge badge-warning hidden">Демо</span>
+        </div>
+      </div>
+
+      <nav class="segmented-nav" role="tablist" aria-label="Режими роботи">
+        <button type="button" role="tab" id="tab-pdf" class="seg-tab" aria-selected="true" aria-controls="panel-pdf" data-tab="pdf">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+          <span>PDF → Drive</span>
+        </button>
+        <button type="button" role="tab" id="tab-link" class="seg-tab" aria-selected="false" aria-controls="panel-link" data-tab="link">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Посилання</span>
+        </button>
+        <button type="button" role="tab" id="tab-history" class="seg-tab" aria-selected="false" aria-controls="panel-history" data-tab="history">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>Історія</span>
+          <span id="history-count-badge" class="count-pill tabular">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div id="auth-status-pill" class="status-pill status-disconnected" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="auth-status-text" class="status-text">Drive не підключено</span>
+      </div>
+
+      <button type="button" id="btn-auth" class="btn btn-secondary btn-sm">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        <span id="btn-auth-label">Підключити</span>
+      </button>
+
+      <button type="button" id="btn-theme" class="btn btn-icon" aria-label="Перемкнути тему" title="Змінити тему">
+        <svg id="icon-moon" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" class="icon hidden" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+
+      <button type="button" id="btn-settings" class="btn btn-icon" aria-label="Налаштування" title="Налаштування">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Persistent Error Banner (never auto-dismissed) -->
+  <div id="alert-banner" class="alert-banner hidden" role="alert">
+    <div class="alert-body">
+      <svg class="icon alert-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="alert-message" class="alert-text"></span>
+    </div>
+    <button type="button" id="btn-dismiss-alert" class="btn btn-ghost btn-xs" aria-label="Закрити сповіщення">Закрити</button>
+  </div>
+
+  <!-- Main 2-Pane Studio Workspace -->
+  <main id="main-workspace" class="workspace">
+    <!-- Left Column: Workflow Controls -->
+    <section class="control-pane" aria-label="Керування завданням">
+
+      <!-- TAB 1: PDF -> Drive -->
+      <div id="panel-pdf" class="tab-panel" role="tabpanel" aria-labelledby="tab-pdf">
+        <!-- Card 1: PDF Document Dropzone -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Документ PDF</h2>
+            <span class="shortcut-hint" aria-hidden="true">⌘O</span>
+          </div>
+
+          <div id="pdf-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Обрати PDF файл або перетягнути його сюди">
+            <svg class="dropzone-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M12 12v6"/>
+              <path d="m9 15 3-3 3 3"/>
+            </svg>
+            <div class="dropzone-copy">
+              <p class="dropzone-title">Перетягніть PDF сюди або натисніть для вибору</p>
+              <p class="dropzone-sub">Підтримуються файли .pdf до 500 МБ</p>
+            </div>
+          </div>
+
+          <div id="pdf-selected-card" class="file-chip hidden">
+            <div class="file-chip-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <div class="file-chip-info">
+              <div id="pdf-file-name" class="file-chip-name"></div>
+              <div id="pdf-file-meta" class="file-chip-meta tabular"></div>
+            </div>
+            <div class="file-chip-actions">
+              <button type="button" id="btn-change-pdf" class="btn btn-ghost btn-xs">Замінити</button>
+              <button type="button" id="btn-clear-pdf" class="btn btn-icon-sm" aria-label="Прибрати обраний PDF" title="Прибрати">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Google Drive Folder Explorer -->
+        <div class="card card-grow">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">2. Папка на Google Drive</h2>
+              <span id="selected-folder-pill" class="folder-target-pill">Мій диск</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" id="btn-new-folder" class="btn btn-ghost btn-xs" title="Створити нову папку">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                <span>Нова папка</span>
+              </button>
+              <button type="button" id="btn-refresh-folders" class="btn btn-icon-sm" aria-label="Оновити список папок" title="Оновити">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Disconnected empty state -->
+          <div id="drive-disconnected-state" class="empty-inline">
+            <svg class="empty-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <p class="empty-inline-title">Підключіть Google Drive</p>
+            <p id="drive-disconnected-hint" class="empty-inline-desc">Увійдіть у Google-акаунт, щоб переглядати папки та завантажувати PDF.</p>
+            <button type="button" id="btn-connect-inline" class="btn btn-secondary btn-sm">Підключити Google Drive</button>
+          </div>
+
+          <!-- Connected explorer -->
+          <div id="drive-explorer" class="explorer hidden">
+            <div class="explorer-toolbar">
+              <div class="search-field">
+                <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="folder-search" class="input input-search" placeholder="Пошук папки на Drive…" aria-label="Пошук папки на Google Drive" />
+              </div>
+            </div>
+
+            <nav id="breadcrumbs" class="breadcrumbs" aria-label="Шлях у Google Drive"></nav>
+
+            <div id="folder-list" class="folder-list" role="list" aria-label="Список папок Google Drive"></div>
+          </div>
+        </div>
+
+        <!-- Card 3: Output strip & Primary CTA -->
+        <div class="card action-card">
+          <div class="output-strip">
+            <div class="output-strip-info">
+              <span class="output-strip-label">Збереження QR:</span>
+              <span id="output-dir-label" class="output-strip-path mono"></span>
+            </div>
+            <button type="button" id="btn-pick-output" class="btn btn-ghost btn-xs">Змінити</button>
+          </div>
+
+          <!-- Active upload progress -->
+          <div id="upload-progress-box" class="progress-box hidden" role="status" aria-live="polite">
+            <div class="progress-meta">
+              <span id="upload-stage-text" class="progress-label">Завантаження…</span>
+              <span id="upload-percent" class="progress-pct tabular">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progressbar">
+              <div id="upload-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" id="btn-upload-run" class="btn btn-primary btn-lg btn-full">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Завантажити і створити QR</span>
+              <kbd class="kbd-on-primary" aria-hidden="true">⌘↵</kbd>
+            </button>
+            <button type="button" id="btn-upload-cancel" class="btn btn-destructive-outline btn-lg hidden">
+              Скасувати
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Link -> QR -->
+      <div id="panel-link" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-link">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">QR-код із будь-якого посилання</h2>
+          </div>
+
+          <form id="link-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="link-input" class="field-label">Посилання або URL <span class="req" aria-hidden="true">*</span></label>
+              <input
+                type="url"
+                id="link-input"
+                class="input"
+                placeholder="https://example.com/menu або example.com"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="link-helper link-error"
+              />
+              <p id="link-helper" class="field-helper">Домени без протоколу автоматично отримають https://.</p>
+              <p id="link-error" class="field-error hidden" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="link-caption" class="field-label">Підпис під QR-кодом (необов'язково)</label>
+              <input
+                type="text"
+                id="link-caption"
+                class="input"
+                placeholder="Наприклад: Меню кав'ярні"
+                maxlength="120"
+              />
+            </div>
+
+            <button type="submit" id="btn-link-submit" class="btn btn-primary btn-lg btn-full">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2"/></svg>
+              <span>Створити QR-код</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="card card-subtle">
+          <div class="card-header">
+            <h3 class="card-title">Підтримувані формати</h3>
+          </div>
+          <ul class="format-hints">
+            <li><code class="mono">https://...</code> — будь-яка веб-сторінка або файл Drive</li>
+            <li><code class="mono">example.com/menu</code> — автоматично додасть <code class="mono">https://</code></li>
+            <li><code class="mono">mailto:</code> / <code class="mono">tel:</code> — швидкий контакт для візитівки</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- TAB 3: History -->
+      <div id="panel-history" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-history">
+        <div class="card card-grow">
+          <div class="card-header">
+            <h2 class="card-title">Історія створених QR</h2>
+            <button type="button" id="btn-clear-history" class="btn btn-ghost-danger btn-xs hidden">Очистити все</button>
+          </div>
+
+          <div class="search-field history-search-wrap">
+            <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="history-search" class="input input-search" placeholder="Фільтр за назвою або посиланням…" aria-label="Фільтр історії QR" />
+          </div>
+
+          <div id="history-list" class="history-list" aria-label="Збережені QR-коди"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live QR Studio Stage -->
+    <aside class="studio-pane" aria-label="Студія перегляду QR">
+      <div class="studio-surface">
+        <!-- Empty studio state -->
+        <div id="studio-empty" class="studio-empty">
+          <svg class="studio-empty-art" viewBox="0 0 120 120" width="108" height="108" aria-hidden="true">
+            <rect x="8" y="8" width="104" height="104" rx="14" fill="var(--color-card)" stroke="var(--color-border-strong)" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <rect x="24" y="24" width="24" height="24" rx="4" fill="none" stroke="var(--color-accent)" stroke-width="3"/>
+            <rect x="31" y="31" width="10" height="10" rx="1.5" fill="var(--color-accent)"/>
+            <rect x="72" y="24" width="24" height="24" rx="4" fill="none" stroke="var(--color-muted-foreground)" stroke-width="3" opacity="0.5"/>
+            <rect x="79" y="31" width="10" height="10" rx="1.5" fill="var(--color-muted-foreground)" opacity="0.5"/>
+            <rect x="24" y="72" width="24" height="24" rx="4" fill="none" stroke="var(--color-muted-foreground)" stroke-width="3" opacity="0.5"/>
+            <rect x="31" y="79" width="10" height="10" rx="1.5" fill="var(--color-muted-foreground)" opacity="0.5"/>
+            <rect x="72" y="72" width="9" height="9" rx="1.5" fill="var(--color-muted-foreground)" opacity="0.35"/>
+            <rect x="87" y="87" width="9" height="9" rx="1.5" fill="var(--color-muted-foreground)" opacity="0.35"/>
+            <rect x="56" y="56" width="8" height="8" rx="1.5" fill="var(--color-accent)" opacity="0.4"/>
+          </svg>
+          <h2 class="studio-empty-title">Студія QR-коду</h2>
+          <p class="studio-empty-desc">Завантажте PDF на Google Drive або вставте посилання — готовий QR з'явиться тут для сканування, копіювання та експорту в PNG/SVG.</p>
+        </div>
+
+        <!-- Live QR Preview state -->
+        <div id="studio-ready" class="studio-ready hidden">
+          <div class="studio-header">
+            <div class="studio-title-wrap">
+              <span id="preview-kind-badge" class="badge badge-accent">PDF</span>
+              <h2 id="preview-title" class="studio-title"></h2>
+            </div>
+            <div id="preview-meta" class="studio-meta tabular"></div>
+          </div>
+
+          <div class="qr-frame-stage">
+            <div class="qr-paper-card">
+              <img id="preview-qr-img" class="qr-img" alt="Згенерований QR-код для сканування" />
+            </div>
+          </div>
+
+          <div class="url-box">
+            <span id="preview-url" class="url-text mono" title=""></span>
+            <button type="button" id="btn-copy-link" class="btn btn-ghost btn-xs" title="Копіювати посилання">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Копіювати</span>
+            </button>
+            <button type="button" id="btn-open-url-inline" class="btn btn-icon-sm" aria-label="Відкрити посилання у браузері" title="Відкрити в браузері">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </button>
+          </div>
+
+          <div class="studio-actions">
+            <button type="button" id="btn-copy-qr" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Копіювати QR</span>
+            </button>
+            <button type="button" id="btn-save-svg" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Зберегти SVG</span>
+            </button>
+            <button type="button" id="btn-open-qr" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Відкрити PNG</span>
+            </button>
+            <button type="button" id="btn-reveal-qr" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>У Finder</span>
+            </button>
+          </div>
+
+          <div class="studio-options">
+            <label class="toggle-inline">
+              <input type="checkbox" id="opt-show-caption" />
+              <span>Підпис під QR</span>
+            </label>
+
+            <div class="ec-control" role="group" aria-label="Корекція помилок QR">
+              <span class="ec-label">Стійкість:</span>
+              <button type="button" class="ec-pill" data-ec="M">M</button>
+              <button type="button" class="ec-pill" data-ec="Q">Q</button>
+              <button type="button" class="ec-pill" data-ec="H">H</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal: Create New Drive Folder -->
+  <dialog id="folder-dialog" class="modal" aria-labelledby="folder-dialog-title">
+    <form id="folder-dialog-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h3 id="folder-dialog-title" class="modal-title">Нова папка на Google Drive</h3>
+        <button type="button" class="btn btn-icon-sm modal-close" data-close-dialog="folder-dialog" aria-label="Закрити вікно">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="folder-dialog-parent" class="field-helper"></p>
+        <div class="field">
+          <label for="new-folder-name" class="field-label">Назва папки <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="new-folder-name" class="input" placeholder="Наприклад: Каталоги 2026" maxlength="120" aria-describedby="new-folder-error" />
+          <p id="new-folder-error" class="field-error hidden" role="alert"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="folder-dialog">Скасувати</button>
+        <button type="submit" id="btn-create-folder-submit" class="btn btn-primary btn-sm">Створити папку</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Settings -->
+  <dialog id="settings-dialog" class="modal" aria-labelledby="settings-dialog-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settings-dialog-title" class="modal-title">Налаштування</h3>
+        <button type="button" class="btn btn-icon-sm modal-close" data-close-dialog="settings-dialog" aria-label="Закрити налаштування">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="field">
+          <label for="settings-output-dir" class="field-label">Папка збереження QR-кодів</label>
+          <div class="input-row">
+            <input type="text" id="settings-output-dir" class="input mono" readonly />
+            <button type="button" id="btn-settings-pick-dir" class="btn btn-secondary btn-sm">Обрати</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="settings-save-svg" />
+          <div>
+            <span class="toggle-title">Зберігати векторний SVG автоматично</span>
+            <span class="toggle-desc">Створювати файл .svg поруч із .png для друку високої якості.</span>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="settings-show-caption" />
+          <div>
+            <span class="toggle-title">Додавати підпис під QR-кодом</span>
+            <span class="toggle-desc">Відображати назву PDF або посилання контрастним текстом унизу.</span>
+          </div>
+        </label>
+
+        <div class="settings-meta">
+          <span class="settings-meta-label">Дані й токен зберігаються локально:</span>
+          <code id="settings-data-dir" class="mono"></code>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-close-dialog="settings-dialog">Готово</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Confirm Clear History -->
+  <dialog id="confirm-clear-dialog" class="modal modal-sm" aria-labelledby="confirm-clear-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-clear-title" class="modal-title">Очистити історію QR?</h3>
+        <button type="button" class="btn btn-icon-sm modal-close" data-close-dialog="confirm-clear-dialog" aria-label="Скасувати">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-helper">Записи будуть видалені зі списку історії. Збережені PNG/SVG-файли на диску та файли на Google Drive залишаться недоторканими.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-clear-history" class="btn btn-ghost btn-sm" data-close-dialog="confirm-clear-dialog">Скасувати</button>
+        <button type="button" id="btn-confirm-clear-history" class="btn btn-destructive btn-sm">Очистити</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Polite Non-Critical Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

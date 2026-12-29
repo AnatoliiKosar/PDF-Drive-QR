@@ -1,0 +1,40 @@
+# Secrets & OAuth credentials — NEVER commit
+credentials.json
+token.json
+client_secret*.json
+*.secret.json
+.env
+.env.*
+*.pem
+*.key
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# PyInstaller build artifacts & legacy spec
+build/
+dist/
+build_app/
+dist_app/
+PDF Drive QR.spec
+*.spec.bak
+
+# Local generated QR exports
+QR_*.png
+QR_*.svg
+
+# 100x local run workspace
+.100x/
